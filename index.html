@@ -105,7 +105,8 @@ details summary::-webkit-details-marker{margin-right:8px}
     <label>Умения</label>
     <div class="row" id="skills"></div>
     </div>
-    <label>Языки</label>
+    <label>Какие языки знаете</label>
+    <p class="hint">Это отдельно от языка экскурсии. У каждого языка выберите уровень.</p>
     <div class="row" id="langs"></div>
     <div id="langList"></div>
     <label>Курение</label>
@@ -116,6 +117,23 @@ details summary::-webkit-details-marker{margin-right:8px}
     </div>
     <label>Вейп / электронная сигарета</label>
     <div class="row" id="vape"></div>
+  </section>
+
+  <section class="card" id="guideExtra" hidden>
+    <h2>Экскурсия</h2>
+    <label>На каком языке реально проводите экскурсию</label>
+    <p class="hint">Можно несколько. Это язык, на котором вы ведёте группу, а не уровень знания.</p>
+    <div class="row" id="tourLangs"></div>
+    <label>Первая помощь</label>
+    <p class="hint">Проходили курс? Если да, напишите когда.</p>
+    <div class="row" id="aidCourse"></div>
+    <div id="aidWhenWrap" hidden>
+      <input id="aidWhen" placeholder="Когда, например 2024">
+    </div>
+    <label>С каким размером группы спокойно работаете</label>
+    <div class="row" id="groupSize"></div>
+    <label>Есть удостоверение гида</label>
+    <div class="row" id="guideCert"></div>
   </section>
 
   <section class="card" id="placesCard" hidden>
@@ -185,7 +203,9 @@ const catalog=[
 ['Машина',['Экспедиционный багажник','MOLLE-панель','Экспедиционный ящик','Лестница на крышу','Домик на крыше','Калитка запаски','Лопата','Сэнд-траки','Трос','Динамическая стропа','Шаклы','Лебёдка','Хай-джек','Домкрат','Фаркоп','Силовой бампер','Запаска','Ремкомплект шин','Шноркель','Люстра','Силовые пороги','Канистра для воды','Канистра для топлива','Насос для матраса','Насос для воды','Насос для шин','Второй аккумулятор','Солнечная панель']],
 ['Душ и туалет',['Душ-палатка боковая','Туалет-шатер','Унитаз','Биотуалет']]
 ];
-let path='', roleDriver='', roleGuide='', roleKitchen='', skillOn=new Set(), langPicks=[], known=new Set();
+let path='', roleDriver='', roleGuide='', roleKitchen='', skillOn=new Set(), langPicks=[], known=new Set(), tourLangs=new Set();
+let aidCourse='', groupSize='', guideCert='';
+const groupSizes=['до 6','до 12','больше'];
 const placeGroups=[
 ['Горы и холмы',['Айракты','Бокты','Шеркала','Найза','Кокала','Кокосем','Кызылкуп','Акмыштау','Акмай','Айыртуйе','Шолабай','Каратау','Бесшокы','Карашек','Карамая','Бесокты','Байсары','Сынды','Нурберген','Беки-Баскудук','Караган-Босага','Жармыш-Жапыракты','Каратаушык','Кунанбай','Тущыбек','Тынымбай','Узень','Шайыр-Сарыкез']],
 ['Скалы и панорамы',['Марсианская панорама','Гребень дракона','Верхняя панорама клыков','Под клыками','Под клыками через Байсары','Долина шаров Торыш','Чёртов палец','Белая арка Тузбаира','Верхняя панорама Тузбаира']],
@@ -232,6 +252,7 @@ function showForm(){
   $('smokeCarWrap').hidden=path!=='driver';
   $('guideHint').textContent=path==='driver'?'Если вы ещё и гид по туру, отметьте это здесь.':'Выберите должность гида.';
   $('placesCard').hidden=path!=='driver'&&path!=='guide';
+  $('guideExtra').hidden=!(path==='guide'||(path==='driver'&&roleGuide));
   $('gearCard').hidden=path!=='driver';
   document.querySelectorAll('.driver-gear').forEach(el=>{el.hidden=path!=='driver'});
 }
@@ -260,6 +281,11 @@ function paintChoices(){
   const carHost=$('smokeCar');carHost.innerHTML='';yesNo.forEach(name=>chip(carHost,name,smokeCar===name,()=>{smokeCar=smokeCar===name?'':name;paintChoices()}));
   const vapeHost=$('vape');vapeHost.innerHTML='';yesNo.forEach(name=>chip(vapeHost,name,vape===name,()=>{vape=vape===name?'':name;paintChoices()}));
   const winterHost=$('winter');winterHost.innerHTML='';yesNo.forEach(name=>chip(winterHost,name,winter===name,()=>{winter=winter===name?'':name;paintChoices()}));
+  const tourHost=$('tourLangs');tourHost.innerHTML='';languages.forEach(name=>chip(tourHost,name,tourLangs.has(name),()=>{tourLangs.has(name)?tourLangs.delete(name):tourLangs.add(name);paintChoices()}));
+  const aidHost=$('aidCourse');aidHost.innerHTML='';yesNo.forEach(name=>chip(aidHost,name,aidCourse===name,()=>{aidCourse=aidCourse===name?'':name;paintChoices()}));
+  $('aidWhenWrap').hidden=aidCourse!=='Да';
+  const sizeHost=$('groupSize');sizeHost.innerHTML='';groupSizes.forEach(name=>chip(sizeHost,name,groupSize===name,()=>{groupSize=groupSize===name?'':name;paintChoices()}));
+  const certHost=$('guideCert');certHost.innerHTML='';yesNo.forEach(name=>chip(certHost,name,guideCert===name,()=>{guideCert=guideCert===name?'':name;paintChoices()}));
   showForm();
 }
 function paintPlaces(){
@@ -447,8 +473,14 @@ function answers(){
     });
     lines.push('Знаю места:',...(knownLines.length?knownLines:['—']));
   }
+  if(path==='guide'||(path==='driver'&&roleGuide))lines.push(
+    'Экскурсию проводит на: '+([...tourLangs].join(', ')||'—'),
+    'Первая помощь: '+(aidCourse==='Да'?('проходил'+( $('aidWhen').value.trim()?', '+$('aidWhen').value.trim():'')):(aidCourse||'—')),
+    'Размер группы: '+(groupSize||'—'),
+    'Удостоверение гида: '+(guideCert||'—')
+  );
   lines.push(
-    'Языки: '+(langPicks.map(x=>x.name+(x.level?' — '+x.level:'')).join(', ')||'—'),
+    'Какие языки знаете: '+(langPicks.map(x=>x.name+(x.level?' — '+x.level:'')).join(', ')||'—'),
     'Курение: '+(smoke||'—'),
     'Вейп / электронная сигарета: '+(vape||'—')
   );

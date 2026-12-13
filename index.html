@@ -150,8 +150,8 @@ details summary::-webkit-details-marker{margin-right:8px}
 
   <section class="card" id="placesCard" hidden>
     <details id="places">
-      <summary id="placeSummary">Какие места знаете</summary>
-      <p class="hint" data-i18n="Список закрыт. Откройте его и отметьте галочкой места, которые знаете сами.">Список закрыт. Откройте его и отметьте галочкой места, которые знаете сами.</p>
+      <summary id="placeSummary">В какие места были</summary>
+      <p class="hint" data-i18n="Список закрыт. Откройте его и отметьте галочкой места, в которых были.">Список закрыт. Откройте его и отметьте галочкой места, в которых были.</p>
       <input id="placeFind" data-ph="Найти место" placeholder="Найти место">
       <div id="placeList"></div>
     </details>
@@ -230,8 +230,8 @@ const I18N={kk:{
 'От':'Бастап',
 'До':'Дейін',
 'Есть удостоверение гида':'Гид куәлігі бар ма',
-'Какие места знаете':'Қандай жерлерді білесіз',
-'Список закрыт. Откройте его и отметьте галочкой места, которые знаете сами.':'Тізім жабық. Ашып, өзіңіз білетін жерлерді белгілеңіз.',
+'В какие места были':'Қай жерлерде болдыңыз',
+'Список закрыт. Откройте его и отметьте галочкой места, в которых были.':'Тізім жабық. Ашып, болған жерлеріңізді белгілеңіз.',
 'Найти место':'Жерді табу',
 'Снаряжение':'Жабдық',
 'Если вещи разные, нажмите «Добавить ещё». Одинаковые считайте кнопками − и +.':'Заттар әртүрлі болса, «Тағы қосу» батырмасын басыңыз. Бірдей заттарды − және + арқылы санаңыз.',
@@ -449,7 +449,7 @@ const I18N={kk:{
 'проходил':'өтті',
 'Размер группы':'Топ көлемі',
 'Удостоверение гида':'Гид куәлігі',
-'Знаю места':'Білетін жерлер',
+'Был в местах':'Болған жерлер',
 'Палатки':'Шатырлар',
 'Спальники':'Ұйықтайтын қаптар',
 'Карематы':'Кәрематтар',
@@ -517,8 +517,8 @@ const I18N={kk:{
 'От':'From',
 'До':'To',
 'Есть удостоверение гида':'Guide certificate',
-'Какие места знаете':'Places you know',
-'Список закрыт. Откройте его и отметьте галочкой места, которые знаете сами.':'The list is closed. Open it and tick the places you know yourself.',
+'В какие места были':'Places you have been',
+'Список закрыт. Откройте его и отметьте галочкой места, в которых были.':'The list is closed. Open it and tick the places you have been to.',
 'Найти место':'Find a place',
 'Снаряжение':'Gear',
 'Если вещи разные, нажмите «Добавить ещё». Одинаковые считайте кнопками − и +.':'If the items differ, tap Add another. Count identical items with − and +.',
@@ -735,7 +735,7 @@ const I18N={kk:{
 'проходил':'completed',
 'Размер группы':'Group size',
 'Удостоверение гида':'Guide certificate',
-'Знаю места':'Places I know',
+'Был в местах':'Places I have been',
 'Палатки':'Tents',
 'Спальники':'Sleeping bags',
 'Карематы':'Sleeping pads',
@@ -891,7 +891,7 @@ function paintPlaces(){
   });
   placeCount();
 }
-function placeCount(){$('placeSummary').textContent=t('Какие места знаете')+(known.size?' · '+known.size:'')}
+function placeCount(){$('placeSummary').textContent=t('В какие места были')+(known.size?' · '+known.size:'')}
 function filterPlaces(){
   const q=$('placeFind').value.trim().toLowerCase();
   $('placeList').querySelectorAll('h3').forEach(title=>{
@@ -1069,7 +1069,7 @@ function answers(){
       const hit=items.filter(name=>known.has(name));
       if(hit.length)knownLines.push(t(title)+': '+hit.join(', '));
     });
-    lines.push(t('Знаю места')+':',...(knownLines.length?knownLines:['—']));
+    lines.push(t('Был в местах')+':',...(knownLines.length?knownLines:['—']));
   }
   if(path==='guide'||(path==='driver'&&roleGuide))lines.push(
     t('Экскурсию проводит на')+': '+([...tourLangs].map(t).join(', ')||'—'),

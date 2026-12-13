@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RedMaya · Анкета команды</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f8;color:#202936;font:16px/1.4 system-ui}
+header{background:#202a36;color:#fff;padding:22px 18px}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;color:#c5ced8}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #e0e4e9;border-radius:14px;padding:16px;margin:0 0 14px}
+h2{margin:0 0 8px;font-size:18px}
+h3{margin:18px 0 6px;font-size:16px}
+.hint{color:#5c6773;margin:0 0 12px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,textarea{width:100%;border:1px solid #d5dbe3;border-radius:10px;padding:12px;font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;background:#e8ebef;color:#243040;cursor:pointer}
+button.on{background:#b62c39;color:#fff}
+button.plus,button.minus{min-width:44px}
+.item{display:flex;align-items:center;gap:8px;background:#f6f7f9;border-radius:10px;padding:8px 10px;margin:0 0 8px}
+.item b{flex:1}
+.levels{display:flex;flex-wrap:wrap;gap:6px}
+.levels button{padding:8px 10px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spec{background:#f6f7f9;border-radius:12px;padding:10px;margin:0 0 8px}
+.spec input{margin-top:8px}
+.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty-label{font-weight:700}
+#out{white-space:pre-wrap;min-height:180px}
+.primary{background:#b62c39;color:#fff;width:100%;padding:16px;font-size:17px}
+.role{display:block;width:100%;text-align:left;background:#f6f7f9;margin:0 0 8px}
+.role b{display:block}
+.role span{display:block;font-weight:500;font-size:14px;margin-top:4px;color:#5c6773}
+.role.on span{color:#ffe4e6}
+details{border:0}
+details summary{font-weight:700;font-size:18px;cursor:pointer}
+details summary::-webkit-details-marker{margin-right:8px}
+.check{display:flex;align-items:center;gap:10px;font-weight:500;margin:0;padding:9px 0;border-bottom:1px solid #eef1f4}
+.check input{width:22px;height:22px;margin:0;flex:none}
+</style>
+<body>
+<header>
+  <h1>RedMaya · Анкета команды</h1>
+  <p>Сначала выберите свою форму. В конце скопируйте ответы и отправьте RedMaya.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Выберите форму</h2>
+    <p class="hint">Три разные анкеты. У гида и у повара нет вопросов про машину.</p>
+    <div id="paths"></div>
+  </section>
+  <div id="rest" hidden>
+  <section class="card">
+    <h2>Кто вы</h2>
+    <div class="grid">
+      <div><label for="first">Имя</label><input id="first" placeholder="Как в паспорте"></div>
+      <div><label for="last">Фамилия</label><input id="last" placeholder="Как в паспорте"></div>
+    </div>
+    <label for="phone">Телефон WhatsApp</label>
+    <input id="phone" inputmode="tel" placeholder="+7">
+    <label for="urgent">Дополнительный телефон для срочной связи</label>
+    <p class="hint">Если основной телефон выключен. Можно указать близкого человека. Этот номер конфиденциальный: RedMaya его не публикует.</p>
+    <input id="urgent" inputmode="tel" placeholder="+7">
+    <label for="email">Email, если есть</label>
+    <input id="email" inputmode="email" placeholder="можно оставить пустым">
+    <label for="started">В туризме с какого года</label>
+    <input id="started" inputmode="numeric" placeholder="2020">
+    <div id="driverJobs">
+      <h3>Должность водителя</h3>
+      <p class="hint">Одна должность. Прочитайте описание и нажмите свою.</p>
+      <div id="roles"></div>
+    </div>
+    <div id="guideJobs">
+      <h3>Должность гида</h3>
+      <p class="hint" id="guideHint">Выберите должность гида.</p>
+      <div id="guideRole"></div>
+    </div>
+    <div id="kitchenJobs">
+      <h3>Должность</h3>
+      <p class="hint">Повар, помощник или мастер лагеря.</p>
+      <div id="kitchenRoles"></div>
+    </div>
+  </section>
+
+  <section class="card" id="carCard">
+    <h2>Машина</h2>
+    <div class="grid">
+      <div><label for="car">Марка</label><input id="car" placeholder="Toyota Fortuner"></div>
+      <div><label for="year">Год</label><input id="year" inputmode="numeric" placeholder="2014"></div>
+      <div><label for="color">Цвет</label><input id="color" placeholder="Белый"></div>
+      <div><label for="plate">Номер</label><input id="plate" placeholder="012 BER 12"></div>
+      <div><label for="tire">Размер колеса</label><input id="tire" placeholder="265/70/17"></div>
+    </div>
+    <label>Зимние шины</label>
+    <div class="row" id="winter"></div>
+  </section>
+
+  <section class="card">
+    <h2>Что умеете</h2>
+    <p class="hint">Одна кнопка в строке. Нажмите ещё раз, чтобы снять.</p>
+    <div id="skillsWrap">
+    <label>Умения</label>
+    <div class="row" id="skills"></div>
+    </div>
+    <label>Языки</label>
+    <div class="row" id="langs"></div>
+    <div id="langList"></div>
+    <label>Курение</label>
+    <div class="row" id="smoke"></div>
+    <div id="smokeCarWrap">
+    <label>Курение в машине</label>
+    <div class="row" id="smokeCar"></div>
+    </div>
+    <label>Вейп / электронная сигарета</label>
+    <div class="row" id="vape"></div>
+  </section>
+
+  <section class="card" id="placesCard" hidden>
+    <details id="places">
+      <summary id="placeSummary">Какие места знаете</summary>
+      <p class="hint">Список закрыт. Откройте его и отметьте галочкой места, которые знаете сами.</p>
+      <input id="placeFind" placeholder="Найти место">
+      <div id="placeList"></div>
+    </details>
+  </section>
+
+  <section class="card" id="gearCard" hidden>
+    <h2>Снаряжение</h2>
+    <p class="hint">Если вещи разные, нажмите «Добавить ещё». Одинаковые считайте кнопками − и +.</p>
+    <div id="specs"></div>
+    <h2>Другое снаряжение</h2>
+    <p class="hint">Кнопка только добавляет. Список сверху: «−» убирает лишнее нажатие, «+» добавляет ещё одну штуку.</p>
+    <h3>Добавлено</h3>
+    <div id="added"></div>
+    <div class="row" style="margin-top:10px">
+      <input id="custom" placeholder="Если этого нет в списке" style="flex:1;min-width:180px">
+      <button type="button" id="addCustom">Добавить</button>
+    </div>
+    <div id="catalog"></div>
+  </section>
+
+  <section class="card">
+    <button class="primary" type="button" id="copy">Скопировать ответы</button>
+    <p class="hint" id="copyNote" hidden>Скопировано. Вставьте это сообщение в WhatsApp и отправьте RedMaya.</p>
+    <textarea id="out" readonly></textarea>
+  </section>
+  </div>
+</main>
+<script>
+const driverRoles=[
+['Ведущий водитель','Ведёт группу, знает все маршруты Мангистау и выезжает сам.'],
+['Самостоятельный водитель','Группу не ведёт. Маршруты знает и едет сам.'],
+['Водитель второй машины','Маршруты знает, едет только дополнительной машиной.'],
+['Помощник водителя','Маршруты не знает, едет только дополнительной машиной.'],
+['Стажёр','Раньше в туры не ездил или ездил немного.']
+];
+const guideRoles=[
+['Гид','Ведёт туристов на маршруте. Можно вместе с должностью водителя.'],
+['Лидер гидов','Отвечает за гидов в группе. Можно вместе с должностью водителя.']
+];
+const kitchenRoles=[
+['Повар','Готовит на туре.'],
+['Помощник повара','Помогает повару на туре.'],
+['Мастер лагеря','Отвечает за лагерь.']
+];
+const skills=['Могу вести тур','Знаю дорогу','Умею готовить','Только вторая машина'];
+const languages=['Казахский','Русский','Английский','Французский','Немецкий','Итальянский','Китайский','Японский','Корейский','Испанский','Турецкий'];
+const levels=['Родной','Свободно','Средний','Базовый'];
+const smokeOptions=['Не курю','Курю'];
+const yesNo=['Нет','Да'];
+const tentBrands=['Теслин','Геотек'];
+const tentCaps=['2','3','4'];
+const seasons=['Лето','3 сезона','Зима'];
+const padKinds=['Самонадувающийся','Пенный'];
+const shadeSizes=['2×2','3×3','3,6×3,6','4×4','4,2×4,2','5×5','6×6','6×3'];
+const cylinderSizes=['3 кг','4 кг','5 кг','6 кг','8 кг','10 кг','12 кг'];
+const starlinkModels=['Мини','Стандарт'];
+const awningSizes=['2×2','2×2,5','2,5×2,5','2×3','3×3'];
+const catalog=[
+['Кухня',['Посуда','Казан','Чайник','Набор ножей']],
+['Свет и связь',['Налобный фонарь']],
+['Машина',['Экспедиционный багажник','MOLLE-панель','Экспедиционный ящик','Лестница на крышу','Домик на крыше','Калитка запаски','Лопата','Сэнд-траки','Трос','Динамическая стропа','Шаклы','Лебёдка','Хай-джек','Домкрат','Фаркоп','Силовой бампер','Запаска','Ремкомплект шин','Шноркель','Люстра','Силовые пороги','Канистра для воды','Канистра для топлива','Насос для матраса','Насос для воды','Насос для шин','Второй аккумулятор','Солнечная панель']],
+['Душ и туалет',['Душ-палатка боковая','Туалет-шатер','Унитаз','Биотуалет']]
+];
+let path='', roleDriver='', roleGuide='', roleKitchen='', skillOn=new Set(), langPicks=[], known=new Set();
+const placeGroups=[
+['Горы и холмы',['Айракты','Бокты','Шеркала','Найза','Кокала','Кокосем','Кызылкуп','Акмыштау','Акмай','Айыртуйе','Шолабай','Каратау','Бесшокы','Карашек','Карамая','Бесокты','Байсары','Сынды','Нурберген','Беки-Баскудук','Караган-Босага','Жармыш-Жапыракты','Каратаушык','Кунанбай','Тущыбек','Тынымбай','Узень','Шайыр-Сарыкез']],
+['Скалы и панорамы',['Марсианская панорама','Гребень дракона','Верхняя панорама клыков','Под клыками','Под клыками через Байсары','Долина шаров Торыш','Чёртов палец','Белая арка Тузбаира','Верхняя панорама Тузбаира']],
+['Каньоны и урочища',['Акеспе','Капамсай','Ыбыкты','Жыгылган','Тамшалы','Ущелье Саура','Кумакапы','Усак','Шакпактысай','Урочище Самал','Огланды','Урочище Акмыш','Урочище Аралбай','Местность Қолқа','Кендерли Каянсайская']],
+['Солончаки, впадины и плато',['Каракия','Карынжарык','Тузбаир','Солончак Кендерлисор','Плато Устюрт','Плато Капланкыр','Солончак Кайдак']],
+['Пески и барханы',['Барханы Туйесу','Пески Карынжарык']],
+['Пещеры',['Пещера Булы-Ойык (Балаюк)','Пещера Караган-Босага','Пещера Отебай']],
+['Мечети и сакральные места',['Бекет-Ата','Караман-Ата','Шакпак-Ата','Шопан-Ата','Султан-Эпе','Махтум-Баба','Мечеть Капаша','Отпан-Тау','Мавзолей Адай-Ата','Мавзолей Темир-Баба']],
+['Некрополи',['Кенты-Баба','Ханга-Баба','Каратобе','Ман-Ата','Сисем-Ата','Масат-Ата','Уштам','Акшора','Кошкар-Ата','Балаюк']],
+['Археология и история',['Кызылкала','Кетыккала','Башня Шпака','Араны Бозжыры','Араны Тузбаира','Заброшенный рыбацкий аул Канга','Форт-Шевченко']],
+['Мысы и полуострова',['Мыс Тупкараган','Мыс Каракудык','Мыс Токмак','Мыс Песчаный','Мыс Кендерли','Полуостров Бузачи']],
+['Пляжи и бухты',['Голубая бухта','Ракушечный пляж','Пляж Саура','Бухта Сартас','Сарыташ','Мёртвый Култук','Бухта Кендерли','Фетисово','Пляжи Каспия']],
+['Маяки',['Маяк Актау','Маяк на 43-м километре','Маяк на мысе Песчаный']],
+['Озёра',['Озеро Саура','Озеро фламинго','Хвостохранилище Кошкар-Ата']],
+['Природные источники',['Источник Онере','Радоновый источник Ыстык Су','Сырылтам','Аманбулак','Серный источник','Минеральный источник в парке геологоразведчиков','Источник Кокосем','Источник Есет']],
+['Фотографические точки',['Tiramisu Flame Photography Point','Jellyfish Photography Point','Ship Tiramisu Photography Point','Panorama Shakpakty (Tiramisu)']],
+['Города и посёлки',['Актау','Жанаозен','Шетпе','Баутино','Боздак ауылы']],
+['Городские и культурные объекты',['Скальная тропа Актау','Музей Тараса Шевченко','Краеведческий музей']],
+['Проживание и кемпинг',['Bozjyra Middle Camping','Tiramisu Camping Point','Qazaq Camp Yurts & Rooms in Shetpe Village','Sartas Hotel near Shakpak Ata','Kogez Ethno Village']],
+['Пограничные пункты и сервисные остановки',['Пограничный пункт Тажен','Пограничный пункт Темир-Баба']]
+];
+const pathChoices=[
+['driver','Водитель','Есть машина: марка, номер, колёса и снаряжение авто. Если вы ещё и гид, это тоже можно отметить.'],
+['guide','Гид','Без машины. Для гида и лидера гидов.'],
+['kitchen','Повар или помощник','Без машины. Для повара, помощника и мастера лагеря.']
+];
+let smoke='', smokeCar='', vape='';
+let tents=[], bags=[], pads=[], shades=[], awnings=[];
+let cylinders=[], kitchens=[], thermoses=[], powers=[], gens=[], inverters=[], boxes=[], fridges=[], aids=[], extinguishers=[], radios=[], starlinks=[];
+let tableQty=0, chairQty=0, blowerQty=0, stoveQty=0, cordQty=0, spotQty=0, thurayaQty=0, gear=[];
+let winter='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function chip(host,name,on,click){const b=document.createElement('button');b.type='button';b.textContent=name;b.className=on?'on':'';b.onclick=click;host.append(b)}
+function chips(field,options,current,labels){return `<div class="row" data-field="${field}">${options.map(v=>`<button type="button" data-val="${esc(v)}" class="${current===v?'on':''}">${esc(labels?labels[v]:v)}</button>`).join('')}</div>`}
+function qtyBar(kind,i,qty){return `<div class="qty"><span class="qty-label">Количество</span><button type="button" class="minus" data-act="less">−</button><span>${qty}</span><button type="button" class="plus" data-act="more">+</button><button type="button" data-act="remove">Убрать</button></div>`}
+function showForm(){
+  $('rest').hidden=!path;
+  $('carCard').hidden=path!=='driver';
+  $('driverJobs').hidden=path!=='driver';
+  $('guideJobs').hidden=path!=='driver'&&path!=='guide';
+  $('kitchenJobs').hidden=path!=='kitchen';
+  $('skillsWrap').hidden=path!=='driver';
+  $('smokeCarWrap').hidden=path!=='driver';
+  $('guideHint').textContent=path==='driver'?'Если вы ещё и гид по туру, отметьте это здесь.':'Выберите должность гида.';
+  $('placesCard').hidden=path!=='driver'&&path!=='guide';
+  $('gearCard').hidden=path!=='driver';
+  document.querySelectorAll('.driver-gear').forEach(el=>{el.hidden=path!=='driver'});
+}
+function setPath(next){
+  path=path===next?'':next;
+  if(path!=='driver')roleDriver='';
+  if(path!=='driver'&&path!=='guide')roleGuide='';
+  if(path!=='kitchen')roleKitchen='';
+  paintChoices();
+  paintSpecs();
+  paintGear();
+}
+function paintChoices(){
+  const pathHost=$('paths');pathHost.innerHTML='';
+  pathChoices.forEach(([id,name,text])=>{const b=document.createElement('button');b.type='button';b.className='role'+(path===id?' on':'');b.innerHTML=`<b>${esc(name)}</b><span>${esc(text)}</span>`;b.onclick=()=>setPath(id);pathHost.append(b)});
+  const paintRole=(host,list,current,pick)=>{host.innerHTML='';list.forEach(([name,text])=>{const b=document.createElement('button');b.type='button';b.className='role'+(current===name?' on':'');b.innerHTML=`<b>${esc(name)}</b><span>${esc(text)}</span>`;b.onclick=()=>pick(name);host.append(b)})};
+  paintRole($('roles'),driverRoles,roleDriver,name=>{roleDriver=roleDriver===name?'':name;paintChoices()});
+  paintRole($('guideRole'),guideRoles,roleGuide,name=>{roleGuide=roleGuide===name?'':name;paintChoices()});
+  paintRole($('kitchenRoles'),kitchenRoles,roleKitchen,name=>{roleKitchen=roleKitchen===name?'':name;paintChoices()});
+  const skillHost=$('skills');skillHost.innerHTML='';skills.forEach(name=>chip(skillHost,name,skillOn.has(name),()=>{skillOn.has(name)?skillOn.delete(name):skillOn.add(name);paintChoices()}));
+  const langHost=$('langs');langHost.innerHTML='';languages.forEach(name=>chip(langHost,name,langPicks.some(x=>x.name===name),()=>addLang(name)));
+  $('langList').innerHTML=langPicks.map((item,i)=>`<div class="item"><b>${item.name}</b><div class="levels">${levels.map(level=>`<button type="button" class="${item.level===level?'on':''}" data-lang="${i}" data-level="${level}">${level}</button>`).join('')}<button type="button" data-lang-off="${i}">−</button></div></div>`).join('');
+  $('langList').querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{langPicks[+b.dataset.lang].level=b.dataset.level;paintChoices()});
+  $('langList').querySelectorAll('[data-lang-off]').forEach(b=>b.onclick=()=>{langPicks.splice(+b.dataset.langOff,1);paintChoices()});
+  const smokeHost=$('smoke');smokeHost.innerHTML='';smokeOptions.forEach(name=>chip(smokeHost,name,smoke===name,()=>{smoke=smoke===name?'':name;paintChoices()}));
+  const carHost=$('smokeCar');carHost.innerHTML='';yesNo.forEach(name=>chip(carHost,name,smokeCar===name,()=>{smokeCar=smokeCar===name?'':name;paintChoices()}));
+  const vapeHost=$('vape');vapeHost.innerHTML='';yesNo.forEach(name=>chip(vapeHost,name,vape===name,()=>{vape=vape===name?'':name;paintChoices()}));
+  const winterHost=$('winter');winterHost.innerHTML='';yesNo.forEach(name=>chip(winterHost,name,winter===name,()=>{winter=winter===name?'':name;paintChoices()}));
+  showForm();
+}
+function paintPlaces(){
+  $('placeList').innerHTML=placeGroups.map(([title,items])=>`<h3>${esc(title)}</h3>`+items.map(name=>`<label class="check"><input type="checkbox" data-place="${esc(name)}">${esc(name)}</label>`).join('')).join('');
+  $('placeList').querySelectorAll('[data-place]').forEach(box=>{
+    box.checked=known.has(box.dataset.place);
+    box.onchange=()=>{box.checked?known.add(box.dataset.place):known.delete(box.dataset.place);placeCount()};
+  });
+  placeCount();
+}
+function placeCount(){$('placeSummary').textContent='Какие места знаете'+(known.size?' · '+known.size:'')}
+function filterPlaces(){
+  const q=$('placeFind').value.trim().toLowerCase();
+  $('placeList').querySelectorAll('h3').forEach(title=>{
+    let shown=0;
+    let el=title.nextElementSibling;
+    while(el&&el.tagName!=='H3'){
+      const on=!q||el.textContent.toLowerCase().includes(q);
+      el.hidden=!on;
+      if(on)shown++;
+      el=el.nextElementSibling;
+    }
+    title.hidden=!shown;
+  });
+}
+function addLang(name){if(!langPicks.some(x=>x.name===name))langPicks.push({name,level:''});paintChoices()}
+function countBar(id,qty){return `<div class="qty"><span class="qty-label">Количество</span><button type="button" class="minus" id="${id}Less">−</button><span>${qty}</span><button type="button" class="plus" id="${id}More">+</button></div>`}
+function paintSpecs(){
+  const tentCapLabel=Object.fromEntries(tentCaps.map(n=>[n,n+' места']));
+  const blocks=[
+    `<h3>Палатка</h3><p class="hint">Только Теслин или Геотек. Другую марку напишите.</p>${tents.map((item,i)=>`<div class="spec" data-kind="tent" data-i="${i}">${chips('brand',tentBrands,item.brand)}<input data-field="brandOther" placeholder="Другая марка" value="${esc(item.brandOther)}"><p class="hint" style="margin-top:8px">Вместимость</p>${chips('capacity',tentCaps,item.capacity,tentCapLabel)}${qtyBar('tent',i,item.qty)}</div>`).join('')}<button type="button" data-add="tent">+ Добавить палатку</button>`,
+    `<h3>Спальный мешок</h3><p class="hint">Подходящий для тура. Укажите сезон.</p>${bags.map((item,i)=>`<div class="spec" data-kind="bag" data-i="${i}">${chips('season',seasons,item.season)}${qtyBar('bag',i,item.qty)}</div>`).join('')}<button type="button" data-add="bag">+ Добавить спальник</button>`,
+    `<h3>Каремат</h3><p class="hint">Это не коврик для разминки.</p>${pads.map((item,i)=>`<div class="spec" data-kind="pad" data-i="${i}">${chips('kind',padKinds,item.kind)}${qtyBar('pad',i,item.qty)}</div>`).join('')}<button type="button" data-add="pad">+ Добавить каремат</button>`,
+    `<h3>Стол</h3><p class="hint">Только стандартный размер.</p>${countBar('table',tableQty)}`,
+    `<h3>Стул-кресло</h3><p class="hint">Кресло, не табурет.</p>${countBar('chair',chairQty)}`,
+    `<h3>Шатер</h3><p class="hint">Бренд, размер и количество. Если шатры разные, добавьте ещё строку.</p>${shades.map((item,i)=>`<div class="spec" data-kind="shade" data-i="${i}"><input data-field="brand" placeholder="Бренд" value="${esc(item.brand)}">${chips('size',shadeSizes,item.size)}${qtyBar('shade',i,item.qty)}</div>`).join('')}<button type="button" data-add="shade">+ Добавить шатер</button>`,
+    `<h3>Кухонный набор</h3><p class="hint">Для приготовления пищи в поле. Напишите, на сколько человек набор. Например, на 10 чел.</p>${kitchens.map((item,i)=>`<div class="spec" data-kind="kitchen" data-i="${i}"><input data-field="people" inputmode="numeric" placeholder="На сколько человек, например 10" value="${esc(item.people)}">${qtyBar('kitchen',i,item.qty)}</div>`).join('')}<button type="button" data-add="kitchen">+ Добавить кухонный набор</button>`,
+    `<h3>Газовая плита</h3>${countBar('stove',stoveQty)}`,
+    `<h3>Газовый баллон</h3><p class="hint">Если баллоны разного объёма, добавьте ещё строку.</p>${cylinders.map((item,i)=>`<div class="spec" data-kind="cylinder" data-i="${i}">${chips('size',cylinderSizes,item.size)}${qtyBar('cylinder',i,item.qty)}</div>`).join('')}<button type="button" data-add="cylinder">+ Добавить баллон</button>`,
+    `<h3>Термос</h3><p class="hint">Объём в литрах и количество.</p>${thermoses.map((item,i)=>`<div class="spec" data-kind="thermos" data-i="${i}"><input data-field="liters" inputmode="decimal" placeholder="Литры, например 1" value="${esc(item.liters)}">${qtyBar('thermos',i,item.qty)}</div>`).join('')}<button type="button" data-add="thermos">+ Добавить термос</button>`,
+    `<h3>Пауэрбанк</h3><p class="hint">Марка, модель и мощность в ваттах.</p>${powers.map((item,i)=>`<div class="spec" data-kind="power" data-i="${i}"><input data-field="brand" placeholder="Марка и модель" value="${esc(item.brand)}"><input data-field="watts" inputmode="decimal" placeholder="Ватт, например 600" value="${esc(item.watts)}">${qtyBar('power',i,item.qty)}</div>`).join('')}<button type="button" data-add="power">+ Добавить пауэрбанк</button>`,
+    `<h3>Генератор</h3><p class="hint">Тип: бензиновый, дизельный или инверторный. Мощность в киловаттах.</p>${gens.map((item,i)=>`<div class="spec" data-kind="gen" data-i="${i}"><input data-field="type" placeholder="Тип" value="${esc(item.type)}"><input data-field="kw" inputmode="decimal" placeholder="Киловатт, например 2" value="${esc(item.kw)}">${qtyBar('gen',i,item.qty)}</div>`).join('')}<button type="button" data-add="gen">+ Добавить генератор</button>`,
+    `<h3>Инвертор</h3><p class="hint">Мощность пишется в киловаттах (кВт). Если на корпусе ватты: 1000 Вт = 1 кВт.</p>${inverters.map((item,i)=>`<div class="spec" data-kind="inverter" data-i="${i}"><input data-field="kw" inputmode="decimal" placeholder="кВт, например 1" value="${esc(item.kw)}">${qtyBar('inverter',i,item.qty)}</div>`).join('')}<button type="button" data-add="inverter">+ Добавить инвертор</button>`,
+    `<h3>Удлинитель</h3>${countBar('cord',cordQty)}`,
+    `<div class="driver-gear"><h3>Автобокс</h3><p class="hint">Объём в литрах, затем длина и ширина.</p>${boxes.map((item,i)=>`<div class="spec" data-kind="box" data-i="${i}"><input data-field="liters" inputmode="decimal" placeholder="Литры, например 400" value="${esc(item.liters)}"><input data-field="length" inputmode="decimal" placeholder="Длина, см" value="${esc(item.length)}"><input data-field="width" inputmode="decimal" placeholder="Ширина, см" value="${esc(item.width)}">${qtyBar('box',i,item.qty)}</div>`).join('')}<button type="button" data-add="box">+ Добавить автобокс</button></div>`,
+    `<h3>Холодильник</h3>${fridges.map((item,i)=>`<div class="spec" data-kind="fridge" data-i="${i}"><input data-field="brand" placeholder="Бренд" value="${esc(item.brand)}"><input data-field="liters" inputmode="decimal" placeholder="Литры" value="${esc(item.liters)}">${qtyBar('fridge',i,item.qty)}</div>`).join('')}<button type="button" data-add="fridge">+ Добавить холодильник</button>`,
+    `<h3>Аптечка</h3><p class="hint">Дата, до которой аптечка годна.</p>${aids.map((item,i)=>`<div class="spec" data-kind="aid" data-i="${i}"><label>Годен до</label><input type="date" data-field="date" value="${esc(item.date)}">${qtyBar('aid',i,item.qty)}</div>`).join('')}<button type="button" data-add="aid">+ Добавить аптечку</button>`,
+    `<h3>Огнетушитель</h3><p class="hint">Дата, до которой огнетушитель годен.</p>${extinguishers.map((item,i)=>`<div class="spec" data-kind="extinguisher" data-i="${i}"><label>Годен до</label><input type="date" data-field="date" value="${esc(item.date)}">${qtyBar('extinguisher',i,item.qty)}</div>`).join('')}<button type="button" data-add="extinguisher">+ Добавить огнетушитель</button>`,
+    `<h3>Рация</h3>${radios.map((item,i)=>`<div class="spec" data-kind="radio" data-i="${i}"><input data-field="brand" placeholder="Бренд" value="${esc(item.brand)}"><input data-field="model" placeholder="Модель" value="${esc(item.model)}">${qtyBar('radio',i,item.qty)}</div>`).join('')}<button type="button" data-add="radio">+ Добавить рацию</button>`,
+    `<h3>Starlink</h3><p class="hint">Выберите модель.</p>${starlinks.map((item,i)=>`<div class="spec" data-kind="starlink" data-i="${i}">${chips('model',starlinkModels,item.model)}<input data-field="modelOther" placeholder="Другая модель" value="${esc(item.modelOther)}">${qtyBar('starlink',i,item.qty)}</div>`).join('')}<button type="button" data-add="starlink">+ Добавить Starlink</button>`,
+    `<h3>Турая</h3><p class="hint">Спутниковый телефон.</p>${countBar('thuraya',thurayaQty)}`,
+    `<div class="driver-gear"><h3>Прожектор с кронштейном-присоской</h3>${countBar('spot',spotQty)}</div>`,
+    `<div class="driver-gear"><h3>Авто</h3><p class="hint">Маркиза: выберите размер, например 2×2. Ветроотдув — чтобы сдувать пыль или продувать воздушный фильтр.</p>${awnings.map((item,i)=>`<div class="spec" data-kind="awning" data-i="${i}"><label>Маркиза, размер</label>${chips('size',awningSizes,item.size)}${qtyBar('awning',i,item.qty)}</div>`).join('')}<button type="button" data-add="awning">+ Добавить маркизу</button><label>Ветроотдув</label>${countBar('blower',blowerQty)}</div>`
+  ];
+  $('specs').innerHTML=blocks.join('');
+  const counts={table:[()=>tableQty,v=>{tableQty=v}],chair:[()=>chairQty,v=>{chairQty=v}],stove:[()=>stoveQty,v=>{stoveQty=v}],cord:[()=>cordQty,v=>{cordQty=v}],thuraya:[()=>thurayaQty,v=>{thurayaQty=v}],spot:[()=>spotQty,v=>{spotQty=v}],blower:[()=>blowerQty,v=>{blowerQty=v}]};
+  Object.entries(counts).forEach(([id,[get,set]])=>{$(id+'Less').onclick=()=>{set(Math.max(0,get()-1));paintSpecs()};$(id+'More').onclick=()=>{set(get()+1);paintSpecs()}});
+  showForm();
+}
+function lists(){return {tent:tents,bag:bags,pad:pads,shade:shades,awning:awnings,cylinder:cylinders,kitchen:kitchens,thermos:thermoses,power:powers,gen:gens,inverter:inverters,box:boxes,fridge:fridges,aid:aids,extinguisher:extinguishers,radio:radios,starlink:starlinks}}
+function paintGear(){
+  $('added').innerHTML=gear.length?gear.map((item,i)=>`<div class="item"><b>${esc(item.name)}</b><button type="button" class="minus" data-less="${i}">−</button><span>${item.qty}</span><button type="button" class="plus" data-more="${i}">+</button></div>`).join(''):'<p class="hint">Пока ничего. Нажмите кнопку ниже.</p>';
+  $('added').querySelectorAll('[data-less]').forEach(b=>b.onclick=()=>{const i=+b.dataset.less;gear[i].qty-=1;if(gear[i].qty<1)gear.splice(i,1);paintGear()});
+  $('added').querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{gear[+b.dataset.more].qty+=1;paintGear()});
+  const shown=path==='driver'?catalog:catalog.filter(group=>group[0]!=='Машина');
+  $('catalog').innerHTML=shown.map(([title,items])=>`<h3>${esc(title)}</h3><div class="row">${items.map(name=>`<button type="button" data-gear="${esc(name)}">${esc(name)}</button>`).join('')}</div>`).join('');
+  $('catalog').querySelectorAll('[data-gear]').forEach(b=>b.onclick=()=>addGear(b.dataset.gear));
+}
+function addGear(name){name=String(name||'').trim();if(!name)return;const hit=gear.find(x=>x.name.toLowerCase()===name.toLowerCase());if(hit)hit.qty+=1;else gear.push({name,qty:1});paintGear();$('added').scrollIntoView({block:'nearest'})}
+$('specs').addEventListener('click',ev=>{
+  const add=ev.target.closest('[data-add]');
+  if(add){
+    const blank={tent:{brand:'',brandOther:'',capacity:'',qty:1},bag:{season:'',qty:1},pad:{kind:'',qty:1},shade:{brand:'',size:'',qty:1},awning:{size:'',qty:1},cylinder:{size:'',qty:1},kitchen:{people:'',qty:1},thermos:{liters:'',qty:1},power:{brand:'',watts:'',qty:1},gen:{type:'',kw:'',qty:1},inverter:{kw:'',qty:1},box:{liters:'',length:'',width:'',qty:1},fridge:{brand:'',liters:'',qty:1},aid:{date:'',qty:1},extinguisher:{date:'',qty:1},radio:{brand:'',model:'',qty:1},starlink:{model:'',modelOther:'',qty:1}}[add.dataset.add];
+    lists()[add.dataset.add].push({...blank});
+    paintSpecs();
+    return;
+  }
+  const box=ev.target.closest('.spec');
+  if(!box)return;
+  const list=lists()[box.dataset.kind];
+  const item=list[+box.dataset.i];
+  const choice=ev.target.closest('[data-val]');
+  if(choice){
+    const field=choice.parentNode.dataset.field;
+    item[field]=item[field]===choice.dataset.val?'':choice.dataset.val;
+    if(Object.prototype.hasOwnProperty.call(item,field+'Other'))item[field+'Other']='';
+    paintSpecs();
+    return;
+  }
+  const act=ev.target.closest('[data-act]');
+  if(!act)return;
+  if(act.dataset.act==='more')item.qty+=1;
+  if(act.dataset.act==='less')item.qty=Math.max(1,item.qty-1);
+  if(act.dataset.act==='remove')list.splice(+box.dataset.i,1);
+  paintSpecs();
+});
+$('specs').addEventListener('input',ev=>{
+  const box=ev.target.closest('.spec');
+  if(!box)return;
+  const item=lists()[box.dataset.kind][+box.dataset.i];
+  item[ev.target.dataset.field]=ev.target.value;
+  const field=ev.target.dataset.field||'';
+  if(field.endsWith('Other')&&ev.target.value.trim()){const base=field.slice(0,-5);item[base]='';box.querySelectorAll(`[data-field="${base}"] button`).forEach(b=>b.classList.remove('on'))}
+});
+function tentLine(item){
+  const brand=item.brand||item.brandOther.trim();
+  const parts=[brand,item.capacity?item.capacity+' места':''].filter(Boolean);
+  return parts.length?parts.join(', ')+' × '+item.qty:'';
+}
+function answers(){
+  const car=[$('car').value,$('year').value,$('color').value,$('plate').value].map(v=>v.trim()).filter(Boolean).join(', ');
+  const blocks=[];
+  const join=parts=>parts.filter(Boolean).join(', ');
+  const showDate=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?m[3]+'.'+m[2]+'.'+m[1]:String(iso||'').trim()};
+  const tentLines=tents.map(tentLine).filter(Boolean);
+  const bagLines=bags.filter(x=>x.season).map(x=>x.season+' × '+x.qty);
+  const padLines=pads.filter(x=>x.kind).map(x=>x.kind+' × '+x.qty);
+  const shadeLines=shades.filter(x=>x.brand.trim()||x.size).map(x=>join([x.brand.trim(),x.size])+' × '+x.qty);
+  const awningLines=awnings.filter(x=>x.size).map(x=>x.size+' × '+x.qty);
+  const kitchenLines=kitchens.filter(x=>x.people.trim()).map(x=>'на '+x.people.trim()+' чел × '+x.qty);
+  const thermosLines=thermoses.filter(x=>x.liters.trim()).map(x=>x.liters.trim()+' л × '+x.qty);
+  const cylinderLines=cylinders.filter(x=>x.size).map(x=>x.size+' × '+x.qty);
+  const powerLines=powers.filter(x=>x.brand.trim()||x.watts.trim()).map(x=>join([x.brand.trim(),x.watts.trim()?x.watts.trim()+' Вт':''])+' × '+x.qty);
+  const genLines=gens.filter(x=>x.type.trim()||x.kw.trim()).map(x=>join([x.type.trim(),x.kw.trim()?x.kw.trim()+' кВт':''])+' × '+x.qty);
+  const inverterLines=inverters.filter(x=>x.kw.trim()).map(x=>x.kw.trim()+' кВт × '+x.qty);
+  const boxLines=boxes.filter(x=>x.liters.trim()||x.length.trim()||x.width.trim()).map(x=>join([x.liters.trim()?x.liters.trim()+' л':'',x.length.trim()?'длина '+x.length.trim()+' см':'',x.width.trim()?'ширина '+x.width.trim()+' см':''])+' × '+x.qty);
+  const fridgeLines=fridges.filter(x=>x.brand.trim()||x.liters.trim()).map(x=>join([x.brand.trim(),x.liters.trim()?x.liters.trim()+' л':''])+' × '+x.qty);
+  const aidLines=aids.filter(x=>x.date).map(x=>'годен до '+showDate(x.date)+' × '+x.qty);
+  const extLines=extinguishers.filter(x=>x.date).map(x=>'годен до '+showDate(x.date)+' × '+x.qty);
+  const radioLines=radios.filter(x=>x.brand.trim()||x.model.trim()).map(x=>join([x.brand.trim(),x.model.trim()])+' × '+x.qty);
+  const starLines=starlinks.filter(x=>x.model||x.modelOther.trim()).map(x=>(x.model||x.modelOther.trim())+' × '+x.qty);
+  if(path==='driver'&&tentLines.length)blocks.push('Палатки:',...tentLines.map(x=>'• '+x));
+  if(path==='driver'&&bagLines.length)blocks.push('Спальники:',...bagLines.map(x=>'• '+x));
+  if(path==='driver'&&padLines.length)blocks.push('Карематы:',...padLines.map(x=>'• '+x));
+  if(path==='driver'&&tableQty)blocks.push('Стол стандартный: × '+tableQty);
+  if(path==='driver'&&chairQty)blocks.push('Стул-кресло: × '+chairQty);
+  if(path==='driver'&&shadeLines.length)blocks.push('Шатры:',...shadeLines.map(x=>'• '+x));
+  if(path==='driver'&&kitchenLines.length)blocks.push('Кухонный набор для полевой готовки:',...kitchenLines.map(x=>'• '+x));
+  if(path==='driver'&&stoveQty)blocks.push('Газовая плита: × '+stoveQty);
+  if(path==='driver'&&cylinderLines.length)blocks.push('Газовый баллон:',...cylinderLines.map(x=>'• '+x));
+  if(path==='driver'&&thermosLines.length)blocks.push('Термос:',...thermosLines.map(x=>'• '+x));
+  if(path==='driver'&&powerLines.length)blocks.push('Пауэрбанк:',...powerLines.map(x=>'• '+x));
+  if(path==='driver'&&genLines.length)blocks.push('Генератор:',...genLines.map(x=>'• '+x));
+  if(path==='driver'&&inverterLines.length)blocks.push('Инвертор:',...inverterLines.map(x=>'• '+x));
+  if(path==='driver'&&cordQty)blocks.push('Удлинитель: × '+cordQty);
+  if(path==='driver'&&boxLines.length)blocks.push('Автобокс:',...boxLines.map(x=>'• '+x));
+  if(path==='driver'&&fridgeLines.length)blocks.push('Холодильник:',...fridgeLines.map(x=>'• '+x));
+  if(path==='driver'&&aidLines.length)blocks.push('Аптечка:',...aidLines.map(x=>'• '+x));
+  if(path==='driver'&&extLines.length)blocks.push('Огнетушитель:',...extLines.map(x=>'• '+x));
+  if(path==='driver'&&radioLines.length)blocks.push('Рация:',...radioLines.map(x=>'• '+x));
+  if(path==='driver'&&starLines.length)blocks.push('Starlink:',...starLines.map(x=>'• '+x));
+  if(path==='driver'&&thurayaQty)blocks.push('Турая, спутниковый телефон: × '+thurayaQty);
+  if(path==='driver'&&spotQty)blocks.push('Прожектор с кронштейном-присоской: × '+spotQty);
+  if(path==='driver'&&awningLines.length)blocks.push('Маркиза:',...awningLines.map(x=>'• '+x));
+  if(path==='driver'&&blowerQty)blocks.push('Ветроотдув (пыль / фильтр): × '+blowerQty);
+  const carNames=new Set((catalog.find(group=>group[0]==='Машина')||['',[]])[1]);
+  const gearShown=gear.filter(item=>path==='driver'||!carNames.has(item.name));
+  const lines=[
+    'Анкета RedMaya',
+    'Форма: '+((pathChoices.find(item=>item[0]===path)||[])[1]||'—'),
+    'Имя: '+($('first').value.trim()||'—'),
+    'Фамилия: '+($('last').value.trim()||'—'),
+    'Телефон: '+($('phone').value.trim()||'—'),
+    'Срочный телефон (конфиденциально): '+($('urgent').value.trim()||'нет'),
+    'Email: '+($('email').value.trim()||'нет'),
+    'Должность: '+([
+      roleDriver?roleDriver+' — '+driverRoles.find(x=>x[0]===roleDriver)[1]:'',
+      roleGuide?roleGuide+' — '+guideRoles.find(x=>x[0]===roleGuide)[1]:'',
+      roleKitchen?roleKitchen+' — '+kitchenRoles.find(x=>x[0]===roleKitchen)[1]:''
+    ].filter(Boolean).join('; ')||'—'),
+    'В туризме с: '+($('started').value.trim()||'—')
+  ];
+  if(path==='driver')lines.push(
+    'Машина: '+(car||'—'),
+    'Размер колеса: '+($('tire').value.trim()||'—'),
+    'Зимние шины: '+(winter||'—'),
+    'Умения: '+([...skillOn].join(', ')||'—'),
+    'Курение в машине: '+(smokeCar||'—')
+  );
+  if(path==='driver'||path==='guide'){
+    const knownLines=[];
+    placeGroups.forEach(([title,items])=>{
+      const hit=items.filter(name=>known.has(name));
+      if(hit.length)knownLines.push(title+': '+hit.join(', '));
+    });
+    lines.push('Знаю места:',...(knownLines.length?knownLines:['—']));
+  }
+  lines.push(
+    'Языки: '+(langPicks.map(x=>x.name+(x.level?' — '+x.level:'')).join(', ')||'—'),
+    'Курение: '+(smoke||'—'),
+    'Вейп / электронная сигарета: '+(vape||'—')
+  );
+  if(path==='driver')lines.push(
+    ...blocks,
+    'Другое снаряжение:',
+    ...(gearShown.length?gearShown.map(x=>'• '+x.name+' × '+x.qty):['• нет'])
+  );
+  return lines.join('\n');
+}
+$('addCustom').onclick=()=>{addGear($('custom').value);$('custom').value='';$('custom').focus()};
+$('custom').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('addCustom').click()}});
+$('copy').onclick=async()=>{
+  if(!path){$('paths').scrollIntoView({block:'center'});return}
+  if(!$('first').value.trim()){$('first').focus();return}
+  if(!$('last').value.trim()){$('last').focus();return}
+  const text=answers();
+  $('out').value=text;
+  try{await navigator.clipboard.writeText(text)}catch{}
+  $('copyNote').hidden=false;
+  $('out').scrollIntoView({block:'center'});
+};
+$('placeFind').addEventListener('input',filterPlaces);
+paintChoices();paintSpecs();paintGear();paintPlaces();
+</script>
+</html>

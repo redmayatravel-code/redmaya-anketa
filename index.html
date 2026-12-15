@@ -127,6 +127,21 @@ details summary::-webkit-details-marker{margin-right:8px}
     <div class="row" id="vape"></div>
   </section>
 
+  <section class="card" id="droneCamCard">
+    <h2 data-i18n="Есть дрон">Есть дрон</h2>
+    <p class="hint" data-i18n="Марка, модель и количество. Если дроны разные, добавьте ещё строку.">Марка, модель и количество. Если дроны разные, добавьте ещё строку.</p>
+    <div id="drones"></div>
+    <label data-i18n="Умею управлять дроном">Умею управлять дроном</label>
+    <p class="hint" data-i18n="Одна кнопка в строке. Нажмите ещё раз, чтобы снять.">Одна кнопка в строке. Нажмите ещё раз, чтобы снять.</p>
+    <div class="row" id="droneLevel"></div>
+    <h2 data-i18n="Фотоаппарат">Фотоаппарат</h2>
+    <p class="hint" data-i18n="Если фотоаппарат есть, укажите марку и модель. Если аппараты разные, добавьте ещё строку.">Если фотоаппарат есть, укажите марку и модель. Если аппараты разные, добавьте ещё строку.</p>
+    <div id="cameras"></div>
+    <label data-i18n="Умею пользоваться фотоаппаратом">Умею пользоваться фотоаппаратом</label>
+    <p class="hint" data-i18n="Одна кнопка в строке. Нажмите ещё раз, чтобы снять.">Одна кнопка в строке. Нажмите ещё раз, чтобы снять.</p>
+    <div class="row" id="cameraLevel"></div>
+  </section>
+
   <section class="card" id="guideExtra" hidden>
     <h2 data-i18n="Экскурсия">Экскурсия</h2>
     <label data-i18n="На каком языке реально проводите экскурсию">На каком языке реально проводите экскурсию</label>
@@ -219,6 +234,16 @@ const I18N={kk:{
 'Курение':'Темекі',
 'Курение в машине':'Көлікте темекі',
 'Вейп / электронная сигарета':'Вейп / электронды сигарет',
+'Есть дрон':'Дрон бар',
+'Марка, модель и количество. Если дроны разные, добавьте ещё строку.':'Маркасы, моделі және саны. Дрондар әртүрлі болса, тағы жол қосыңыз.',
+'Умею управлять дроном':'Дронды басқара аламын',
+'+ Добавить дрон':'+ Дрон қосу',
+'Фотоаппарат':'Фотоаппарат',
+'Если фотоаппарат есть, укажите марку и модель. Если аппараты разные, добавьте ещё строку.':'Фотоаппарат болса, маркасы мен моделін жазыңыз. Аппараттар әртүрлі болса, тағы жол қосыңыз.',
+'Умею пользоваться фотоаппаратом':'Фотоаппаратты пайдалана аламын',
+'+ Добавить фотоаппарат':'+ Фотоаппарат қосу',
+'Хорошо':'Жақсы',
+'Профессиональный':'Кәсіби',
 'Экскурсия':'Экскурсия',
 'На каком языке реально проводите экскурсию':'Экскурсияны қай тілде жүргізесіз',
 'Можно несколько. Это язык, на котором вы ведёте группу, а не уровень знания.':'Бірнешеуін таңдауға болады. Бұл білім деңгейі емес, топты жүргізетін тіл.',
@@ -506,6 +531,16 @@ const I18N={kk:{
 'Курение':'Smoking',
 'Курение в машине':'Smoking in the vehicle',
 'Вейп / электронная сигарета':'Vape / e-cigarette',
+'Есть дрон':'Have a drone',
+'Марка, модель и количество. Если дроны разные, добавьте ещё строку.':'Make, model and quantity. Add another row if the drones differ.',
+'Умею управлять дроном':'I can fly a drone',
+'+ Добавить дрон':'+ Add a drone',
+'Фотоаппарат':'Camera',
+'Если фотоаппарат есть, укажите марку и модель. Если аппараты разные, добавьте ещё строку.':'If you have a camera, enter the make and model. Add another row if the cameras differ.',
+'Умею пользоваться фотоаппаратом':'I can use a camera',
+'+ Добавить фотоаппарат':'+ Add a camera',
+'Хорошо':'Good',
+'Профессиональный':'Professional',
 'Экскурсия':'Guiding',
 'На каком языке реально проводите экскурсию':'Language you actually guide in',
 'Можно несколько. Это язык, на котором вы ведёте группу, а не уровень знания.':'You can choose several. This is the language you lead the group in, not your level.',
@@ -763,7 +798,7 @@ function applyLang(){
   document.querySelectorAll('[data-ph]').forEach(el=>{el.placeholder=t(el.getAttribute('data-ph'))});
   document.querySelectorAll('#uiLang button').forEach(b=>b.classList.toggle('on',b.dataset.ui===ui));
 }
-function setUi(next){ui=next;applyLang();paintChoices();paintSpecs();paintGear();paintPlaces()}
+function setUi(next){ui=next;applyLang();paintChoices();paintSpecs();paintGear();paintPlaces();paintDroneCam()}
 
 const driverRoles=[
 ['Ведущий водитель','Ведёт группу, знает все маршруты Мангистау и выезжает сам.'],
@@ -784,6 +819,7 @@ const kitchenRoles=[
 const skills=['Могу вести тур','Знаю дорогу','Умею готовить','Только вторая машина'];
 const languages=['Казахский','Русский','Английский','Французский','Немецкий','Итальянский','Китайский','Японский','Корейский','Испанский','Турецкий'];
 const levels=['Родной','Свободно','Средний','Базовый'];
+const pilotLevels=['Базовый','Средний','Хорошо','Профессиональный'];
 const smokeOptions=['Не курю','Курю'];
 const yesNo=['Нет','Да'];
 const tentBrands=['Теслин','Геотек'];
@@ -829,6 +865,7 @@ const pathChoices=[
 ['kitchen','Повар или помощник','Без машины. Для повара, помощника и мастера лагеря.']
 ];
 let smoke='', smokeCar='', vape='';
+let drones=[], cameras=[], droneLevel='', cameraLevel='';
 let tents=[], bags=[], pads=[], shades=[], awnings=[];
 let cylinders=[], kitchens=[], thermoses=[], powers=[], gens=[], inverters=[], boxes=[], fridges=[], aids=[], extinguishers=[], radios=[], starlinks=[];
 let tableQty=0, chairQty=0, blowerQty=0, stoveQty=0, cordQty=0, spotQty=0, thurayaQty=0, gear=[];
@@ -882,6 +919,15 @@ function paintChoices(){
   $('aidWhenWrap').hidden=aidCourse!=='Да';
   const certHost=$('guideCert');certHost.innerHTML='';yesNo.forEach(name=>chip(certHost,t(name),guideCert===name,()=>{guideCert=guideCert===name?'':name;paintChoices()}));
   showForm();
+}
+function mediaLists(){return {drone:drones,camera:cameras}}
+function paintDroneCam(){
+  $('drones').innerHTML=drones.map((item,i)=>`<div class="spec" data-kind="drone" data-i="${i}"><input data-field="brand" placeholder="${esc(t('Марка'))}" value="${esc(item.brand)}"><input data-field="model" placeholder="${esc(t('Модель'))}" value="${esc(item.model)}">${qtyBar('drone',i,item.qty)}</div>`).join('')+`<button type="button" data-add="drone">${esc(t('+ Добавить дрон'))}</button>`;
+  $('cameras').innerHTML=cameras.map((item,i)=>`<div class="spec" data-kind="camera" data-i="${i}"><input data-field="brand" placeholder="${esc(t('Марка'))}" value="${esc(item.brand)}"><input data-field="model" placeholder="${esc(t('Модель'))}" value="${esc(item.model)}"><div class="qty"><button type="button" data-act="remove">${esc(t('Убрать'))}</button></div></div>`).join('')+`<button type="button" data-add="camera">${esc(t('+ Добавить фотоаппарат'))}</button>`;
+  const droneHost=$('droneLevel');droneHost.innerHTML='';
+  pilotLevels.forEach(name=>chip(droneHost,t(name),droneLevel===name,()=>{droneLevel=droneLevel===name?'':name;paintDroneCam()}));
+  const cameraHost=$('cameraLevel');cameraHost.innerHTML='';
+  pilotLevels.forEach(name=>chip(cameraHost,t(name),cameraLevel===name,()=>{cameraLevel=cameraLevel===name?'':name;paintDroneCam()}));
 }
 function paintPlaces(){
   $('placeList').innerHTML=placeGroups.map(([title,items])=>`<h3>${esc(t(title))}</h3>`+items.map(name=>`<label class="check"><input type="checkbox" data-place="${esc(name)}">${esc(name)}</label>`).join('')).join('');
@@ -1077,10 +1123,16 @@ function answers(){
     t('Размер группы')+': '+groupText,
     t('Удостоверение гида')+': '+(guideCert?t(guideCert):'—')
   );
+  const droneLines=drones.filter(x=>x.brand.trim()||x.model.trim()).map(x=>join([x.brand.trim(),x.model.trim()])+' × '+x.qty);
+  const cameraLines=cameras.filter(x=>x.brand.trim()||x.model.trim()).map(x=>join([x.brand.trim(),x.model.trim()]));
   lines.push(
     t('Какие языки знаете')+': '+(langPicks.map(x=>t(x.name)+(x.level?' — '+t(x.level):'')).join(', ')||'—'),
     t('Курение')+': '+(smoke?t(smoke):'—'),
-    t('Вейп / электронная сигарета')+': '+(vape?t(vape):'—')
+    t('Вейп / электронная сигарета')+': '+(vape?t(vape):'—'),
+    t('Есть дрон')+':',...(droneLines.length?droneLines.map(x=>'• '+x):['• '+t('нет')]),
+    t('Умею управлять дроном')+': '+(droneLevel?t(droneLevel):'—'),
+    t('Фотоаппарат')+':',...(cameraLines.length?cameraLines.map(x=>'• '+x):['• '+t('нет')]),
+    t('Умею пользоваться фотоаппаратом')+': '+(cameraLevel?t(cameraLevel):'—')
   );
   if(path==='driver')lines.push(
     ...blocks,
@@ -1102,8 +1154,33 @@ $('copy').onclick=async()=>{
   $('out').scrollIntoView({block:'center'});
 };
 $('placeFind').addEventListener('input',filterPlaces);
+$('droneCamCard').addEventListener('click',ev=>{
+  const add=ev.target.closest('[data-add]');
+  if(add){
+    const blank={drone:{brand:'',model:'',qty:1},camera:{brand:'',model:''}}[add.dataset.add];
+    mediaLists()[add.dataset.add].push({...blank});
+    paintDroneCam();
+    return;
+  }
+  const box=ev.target.closest('.spec');
+  if(!box)return;
+  const list=mediaLists()[box.dataset.kind];
+  const item=list[+box.dataset.i];
+  const act=ev.target.closest('[data-act]');
+  if(!act)return;
+  if(act.dataset.act==='more')item.qty+=1;
+  if(act.dataset.act==='less')item.qty=Math.max(1,item.qty-1);
+  if(act.dataset.act==='remove')list.splice(+box.dataset.i,1);
+  paintDroneCam();
+});
+$('droneCamCard').addEventListener('input',ev=>{
+  const box=ev.target.closest('.spec');
+  if(!box)return;
+  const item=mediaLists()[box.dataset.kind][+box.dataset.i];
+  item[ev.target.dataset.field]=ev.target.value;
+});
 document.querySelectorAll('#uiLang button').forEach(b=>b.onclick=()=>setUi(b.dataset.ui));
-paintChoices();paintSpecs();paintGear();paintPlaces();
+paintChoices();paintSpecs();paintGear();paintPlaces();paintDroneCam();
 applyLang();
 </script>
 </html>
